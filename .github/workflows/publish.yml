@@ -1,6 +1,7 @@
 name: Build and publish image
 
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
   pull_request:
@@ -21,21 +22,25 @@ jobs:
           context: .
           load: true
           tags: stronghands:test
-      - name: Verify daemon version
-        run: docker run --rm stronghands:test -version
+      - name: Verify daemon executable
+        run: |
+          code=0
+          docker run --rm stronghands:test -? > /tmp/stronghands-help.txt 2>&1 || code=$?
+          test "$code" -eq 1
+          grep -q "Stronghands version" /tmp/stronghands-help.txt
       - name: Log in to GHCR
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish version and latest tags
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ghcr.io/arqop/stronghands:${{ github.ref_name }}
+            ghcr.io/arqop/stronghands:${{ github.event_name == 'workflow_dispatch' && 'v0.7.3.01' || github.ref_name }}
             ghcr.io/arqop/stronghands:latest
