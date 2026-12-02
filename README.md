@@ -15,7 +15,7 @@ On 2026-12-02 the Elias daemon was stopped after a live check found:
 
 The published `v0.7.3.01` image is built from the same old source. Publishing it did not resolve the chain divergence, so it must not be treated as an upgrade or used to resume Elias. The service and its full datadir remain on Elias, stopped and preserved, until a trusted canonical chain and compatible source are identified and their block hashes agree.
 
-The sample Compose service is guarded by the `unverified-chain` profile. It is excluded from ordinary `docker compose up -d`; running it requires explicitly enabling that profile. This guard is not evidence that the image follows the main chain.
+The sample Compose service is guarded by the `unverified-chain` profile. It is excluded from ordinary `docker compose up -d`. Compose can still start it if the service is explicitly targeted by name, so do not target or enable it until the chain issue is resolved. This guard is not evidence that the image follows the main chain.
 
 ## Image and configuration
 
