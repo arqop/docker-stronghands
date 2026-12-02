@@ -1,0 +1,3 @@
+server=1
+rpcuser=replace_with_a_unique_username
+rpcpassword=replace_with_a_long_random_password

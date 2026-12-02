@@ -1,0 +1,37 @@
+services:
+  stronghands:
+    image: ghcr.io/arqop/stronghands:v0.7.3.01
+    platform: linux/amd64
+    restart: unless-stopped
+    stop_grace_period: 2m
+    user: "10001:10001"
+    command:
+      - -datadir=/home/stronghands/.SHND
+      - -conf=/home/stronghands/.SHND/stronghands.conf
+      - -daemon=0
+      - -printtoconsole
+      - -testnet=0
+      - -listen=1
+      - -port=29001
+      - -rpcport=29002
+      - -rpcallowip=127.0.0.1
+      - -gen=0
+      - -nominting=1
+      - -addnode=134.195.198.39:29001
+      - -addnode=185.243.114.122:29001
+      - -addnode=207.180.192.124:29001
+      - -addnode=80.208.229.117:29001
+      - -addnode=194.158.65.94:29001
+      - -addnode=112.165.89.64:29001
+    ports:
+      - "29001:29001/tcp"
+    volumes:
+      - ./stronghands-data:/home/stronghands/.SHND
+    healthcheck:
+      test: ["CMD", "stronghands-cli", "-datadir=/home/stronghands/.SHND", "-conf=/home/stronghands/.SHND/stronghands.conf", "-rpcconnect=127.0.0.1", "-rpcport=29002", "getblockcount"]
+      interval: 30s
+      timeout: 10s
+      retries: 8
+      start_period: 2m
+    logging:
+      driver: local
