@@ -67,7 +67,9 @@ RUN echo /usr/local/lib/stronghands > /etc/ld.so.conf.d/stronghands.conf \
     && ldd /usr/local/bin/stronghandsd /usr/local/bin/stronghands-cli > /tmp/linked-libraries \
     && ! grep -F "not found" /tmp/linked-libraries \
     && rm /tmp/linked-libraries \
-    && stronghandsd -version
+    && (HOME=/home/stronghands stronghandsd -? >/tmp/daemon-help 2>&1 || test $? -eq 1) \
+    && grep -q "Stronghands version" /tmp/daemon-help \
+    && rm /tmp/daemon-help
 ENV HOME=/home/stronghands
 WORKDIR /home/stronghands
 USER 10001:10001
