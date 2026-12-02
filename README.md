@@ -13,7 +13,7 @@ On 2026-12-02 the Elias daemon was stopped after a live check found:
 - Elias and Chainz returned different block hashes at shared heights 1,991,000 and 1,991,182. Elias was therefore following an unverified branch.
 - CoinExplorer identifies its StrongHands network as `v0.8.0.0-g` and points to `bumbacoin/stronghands-new` on Bitbucket, but that source was not accessible. The public StrongHands GitHub source/release repository exposes v0.7.3.01, not the reported v0.8.0.0-g source.
 
-The published `v0.7.3.01` image is built from the same old source. Publishing it did not resolve the chain divergence, so it must not be treated as an upgrade or used to resume Elias. The service and its full datadir remain on Elias, stopped and preserved, until a trusted canonical chain and compatible source are identified and their block hashes agree.
+The published `v0.7.3.01` image is built from the same old source. Publishing it did not resolve the chain divergence, so it must not be treated as an upgrade or used to resume Elias. The service and its full datadir remain on Elias, stopped and preserved, until a trusted canonical chain and compatible source are identified and their block hashes agree. The stop ended with exit code 139 after a Boost mutex lock error (`pthread_mutex_lock: Invalid argument`); Docker reported `OOMKilled=false`.
 
 The sample Compose service is guarded by the `unverified-chain` profile. It is excluded from ordinary `docker compose up -d`. Compose can still start it if the service is explicitly targeted by name, so do not target or enable it until the chain issue is resolved. This guard is not evidence that the image follows the main chain.
 
