@@ -25,7 +25,7 @@ jobs:
       - name: Verify daemon executable
         run: |
           code=0
-          docker run --rm stronghands:test -? > /tmp/stronghands-help.txt 2>&1 || code=$?
+          docker run --rm --entrypoint stronghandsd stronghands:test -? > /tmp/stronghands-help.txt 2>&1 || code=$?
           test "$code" -eq 1
           grep -q "Stronghands version" /tmp/stronghands-help.txt
       - name: Log in to GHCR

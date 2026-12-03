@@ -2,3 +2,5 @@
 stronghands-data
 *.dat
 *.log
+
+.env

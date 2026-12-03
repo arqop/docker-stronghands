@@ -1,5 +1,11 @@
+secrets:
+  stronghands_rpc_user:
+    environment: STRONGHANDS_RPC_USER
+  stronghands_rpc_password:
+    environment: STRONGHANDS_RPC_PASSWORD
+
 services:
-  stronghands:
+  stronghands-coind:
     profiles: ["unverified-chain"]
     image: ghcr.io/arqop/stronghands:v0.7.3.01
     platform: linux/amd64
@@ -16,6 +22,7 @@ services:
       - -port=29001
       - -rpcport=29002
       - -rpcallowip=127.0.0.1
+      - -rpcallowip=10.240.41.*
       - -gen=0
       - -nominting=1
       - -addnode=134.195.198.39:29001
@@ -26,13 +33,32 @@ services:
       - -addnode=112.165.89.64:29001
     ports:
       - "29001:29001/tcp"
+    secrets:
+      - stronghands_rpc_user
+      - stronghands_rpc_password
     volumes:
-      - ./stronghands-data:/home/stronghands/.SHND
+      - type: bind
+        source: ./stronghands-data
+        target: /home/stronghands/.SHND
+        bind:
+          create_host_path: false
+    networks:
+      stronghands_rpc_backend:
+        ipv4_address: 10.240.41.2
     healthcheck:
       test: ["CMD", "stronghands-cli", "-datadir=/home/stronghands/.SHND", "-conf=/home/stronghands/.SHND/stronghands.conf", "-rpcconnect=127.0.0.1", "-rpcport=29002", "getblockcount"]
       interval: 30s
-      timeout: 10s
-      retries: 8
-      start_period: 2m
+      timeout: 60s
+      retries: 10
+      start_period: 30m
     logging:
       driver: local
+
+networks:
+  stronghands_rpc_backend:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: "10.240.41.0/24"
+        - subnet: "fd42:598a:e892:1e::/64"

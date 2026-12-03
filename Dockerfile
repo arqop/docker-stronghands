@@ -62,6 +62,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 \
 COPY --from=build /out/bin/ /usr/local/bin/
 COPY --from=build /out/lib/ /usr/local/lib/stronghands/
 COPY licenses/upstream-COPYING /usr/share/doc/stronghands/upstream-COPYING
+COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN echo /usr/local/lib/stronghands > /etc/ld.so.conf.d/stronghands.conf \
     && ldconfig \
     && ldd /usr/local/bin/stronghandsd /usr/local/bin/stronghands-cli > /tmp/linked-libraries \
@@ -75,6 +76,6 @@ WORKDIR /home/stronghands
 USER 10001:10001
 VOLUME ["/home/stronghands/.SHND"]
 EXPOSE 29001
-HEALTHCHECK --interval=30s --timeout=10s --start-period=2m --retries=5 CMD stronghands-cli -datadir=/home/stronghands/.SHND -conf=/home/stronghands/.SHND/stronghands.conf -rpcconnect=127.0.0.1 -rpcport=29002 getblockcount >/dev/null || exit 1
-ENTRYPOINT ["stronghandsd"]
+HEALTHCHECK --interval=30s --timeout=60s --start-period=30m --retries=10 CMD stronghands-cli -datadir=/home/stronghands/.SHND -conf=/home/stronghands/.SHND/stronghands.conf -rpcconnect=127.0.0.1 -rpcport=29002 getblockcount >/dev/null || exit 1
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["-datadir=/home/stronghands/.SHND", "-conf=/home/stronghands/.SHND/stronghands.conf", "-daemon=0", "-printtoconsole", "-testnet=0", "-listen=1", "-port=29001", "-rpcport=29002", "-rpcallowip=127.0.0.1", "-gen=0", "-nominting=1"]
