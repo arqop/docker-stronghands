@@ -31,7 +31,7 @@ jobs:
       - name: Verify credential entrypoint
         run: |
           workdir=$(mktemp -d)
-          trap rm -rf  EXIT
+          trap 'rm -rf "$workdir"' EXIT
           mkdir -p "$workdir/data" "$workdir/secrets"
           chmod 777 "$workdir/data"
           printf "server=1\nrpcuser=old_user\nrpcpassword=old_password\n" > "$workdir/data/stronghands.conf"
@@ -45,25 +45,25 @@ jobs:
             --mount "type=bind,src=$workdir/secrets/rpc_user,dst=/run/secrets/stronghands_rpc_user,readonly" \
             --mount "type=bind,src=$workdir/secrets/rpc_password,dst=/run/secrets/stronghands_rpc_password,readonly" \
             -e STRONGHANDS_CONF=/tmp/shnd/stronghands.conf \
-            --entrypoint docker-entrypoint.sh stronghands:test -? > "$workdir/output" 2>&1 || code=$?
+            --entrypoint /usr/local/bin/docker-entrypoint.sh stronghands:test -? > "$workdir/output" 2>&1 || code=$?
           test "$code" -eq 1
           grep -qx "rpcuser=ci_smoke_user" "$workdir/data/stronghands.conf"
           grep -qx "rpcpassword=ci_smoke_password" "$workdir/data/stronghands.conf"
           ! grep -qx "rpcuser=old_user" "$workdir/data/stronghands.conf"
           ! grep -qx "rpcpassword=old_password" "$workdir/data/stronghands.conf"
       - name: Log in to GHCR
-        if: startsWith(github.ref, refs/tags/v) || github.event_name == workflow_dispatch
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish version and latest tags
-        if: startsWith(github.ref, refs/tags/v) || github.event_name == workflow_dispatch
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ghcr.io/arqop/stronghands:${{ github.event_name == workflow_dispatch && v0.7.3.01 || github.ref_name }}
+            ghcr.io/arqop/stronghands:${{ github.event_name == 'workflow_dispatch' && 'v0.7.3.01' || github.ref_name }}
             ghcr.io/arqop/stronghands:latest
