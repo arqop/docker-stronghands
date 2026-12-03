@@ -40,7 +40,7 @@ jobs:
           printf "ci_smoke_password\n" > "$workdir/secrets/rpc_password"
           chmod 644 "$workdir/secrets/rpc_user" "$workdir/secrets/rpc_password"
           code=0
-          docker run --rm --user 0:0 \
+          docker run --rm --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=$workdir/data,dst=/tmp/shnd" \
             --mount "type=bind,src=$workdir/secrets/rpc_user,dst=/run/secrets/stronghands_rpc_user,readonly" \
             --mount "type=bind,src=$workdir/secrets/rpc_password,dst=/run/secrets/stronghands_rpc_password,readonly" \
