@@ -1,5 +1,7 @@
 # StrongHands Classic container
 
+[![Image build](https://github.com/arqop/docker-stronghands/actions/workflows/publish.yml/badge.svg)](https://github.com/arqop/docker-stronghands/actions/workflows/publish.yml)
+
 > **Deployment remains paused.** Do not start this image on Elias until the canonical StrongHands chain and compatible daemon source are verified.
 
 This repository builds StrongHands Classic v0.7.3.01 from a pinned source archive and publishes `ghcr.io/arqop/stronghands`. The image is amd64-only, runs as UID/GID 10001 by default, and keeps daemon data under `/home/stronghands/.SHND`.
