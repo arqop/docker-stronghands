@@ -27,3 +27,9 @@ The builder uses Ubuntu 16.04 for the legacy C++ code and Debian Bookworm for ru
 ## License
 
 The Docker materials in this repository are MIT licensed. The upstream StrongHands license notice is included at `licenses/upstream-COPYING`.
+
+## Live chain check on 2026-12-03
+
+The newly configured container was started briefly for a peer/version comparison, then stopped cleanly. Its daemon reported `v0.7.3.01-g`, protocol 70002, five peers, and height 1,991,215 (it advanced to 1,991,235 shortly afterward). Its peers included two `v0.8.0.0g` nodes and three `v0.7.3.01g` nodes; Chainz's node API listed both versions. The connected peers were `185.243.114.122`, `207.180.192.124`, `80.208.229.117`, `194.158.65.94`, and inbound peer `185.220.69.187`.
+
+Chainz reported height 1,992,047. At shared height 1,991,215, Elias returned hash `bc14154bc1a052ae5d0f6e70461f1f1943faa4961add0f0eb4792aec34767248`, while Chainz returned `00000000000003eceb8482634e14db9507afb3b2a07c9f15f9e24513d3a67747`. The software version is present among Chainz's peers, but the block hash confirms Elias is still on a different chain. The wallet balance remained zero and minting was disabled. The container is stopped; no datadir or wallet files were deleted.
